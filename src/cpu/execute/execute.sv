@@ -38,31 +38,43 @@ module execute (
     logic [15:0] PC_Q; // acts as input PC to NEXT
 
     // 4 registers 
+    always_ff @(posedge clk) begin
+        if (G2) FFN <= ND;
+    end
+    always_ff @(posedge clk) begin
+        if (G2) FFZ <= ZD;
+    end
+    always_ff @(posedge clk) begin       
+        if (G1) FFC <= CD;
+    end
+    always_ff @(posedge clk) begin
+        if (G1) FFV <= VD;
+    end
 
     assign G1 = CPEN & CV_EN;
     assign G2 = CPEN & NZ_EN;
     
 
-    // I/O of CONTROLDECODE
+    // I/O of CONTROLDECODE block
     controldecode c_decode ( .IMMEXT(IMMEXT), .INS(INS),
                              .CVEN(CV_EN), .NZEN(NZ_EN),
                              .JMPCOND(jmp_cond), .JMP(jmp), .JOFFSET(j_offset) );
-    // I/O of NEXT
+    // I/O of NEXT block
     next pc_next ( .FLAGN(FFN), .FLAGZ(FFZ), .FLAGC(FFC), .FLAGV(FFV), .RA(RA),
                    .JMPCOND(jmp_cond), .JMP(jmp), .OFFSET(j_offset),
                    .PC(PC_Q), .PCNEXT(pcnext));
     
  
+
+    // PROGRAM COUNTER REGISTER
+    always_ff @(posedge clk) begin
+        if (CPEN) PC_Q <= pcnext;
+    end
+
+    // output assignments
     assign PCV = PC_Q;
     assign MEMADDR = PC_Q;
     assign INS     = MEMDATA;
     assign FLAGC = FFC;
-
-    // PROGRAM COUNTER REGISTER
-    always_ff @(posedge clk) begin
-        if (!CPEN) PC_Q <= PC_Q;
-        else PC_Q <= PCNEXT;
-    end
-
     assign RETADR = C1 + PC_Q;
 endmodule
