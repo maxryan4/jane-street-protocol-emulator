@@ -24,13 +24,9 @@ module controldecode(
 
     assign NZEN = ~INS[15];  // flags NZ always written by ALU instructions
 
-    always_comb begin
-        if (!INS[15]) // INS[15]=0 is ALU instructions in EEP1 machine code
-            case (ALUOPC) inside
-                [3'd1 : 3'd4], [3'd6 : 3'd7]: CVEN = 1; //CVEN high for arithmetic ops
-                default                     : CVEN = 0;
-            endcase
-    end
+    // INS[15]=0 is ALU instructions in EEP1 machine code
+    // CVEN high for arithmetic ops and shifts, low for MOV (0) and AND (5)
+    assign CVEN = ~INS[15] & (ALUOPC != 3'd0) & (ALUOPC != 3'd5);
 
 
 endmodule
