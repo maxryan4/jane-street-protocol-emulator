@@ -21,7 +21,7 @@ module dpdecode(
     assign OP2SEL = INS[8] & ~shift;
     assign AD1SEL = INS[8] | ~alu_arith;
     assign WEN1 = (data & ~cmp) | PCWRITE | MEMLDR;
-    assign EXT = (INS[15:8] == 8'd0);
+    assign EXT = (INS[15:8] == 8'hD0); // 0x00xx is MOV R0, Rb
     assign A = INS[11:9];
     assign B = INS[7:5];
     assign C = INS[4:2];

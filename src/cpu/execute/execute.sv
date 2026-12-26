@@ -1,80 +1,70 @@
-// instruction execution and result selection
-// implementation of full controlpath using NEXT, CONTROLDECODE
-
+// EX stage: instruction execution and result selection
+//
+// Runs the ALU, holds the N,Z,C,V flags, works out the data memory address and
+// decides jumps using NEXT. The PC register itself is in fetch.
 module execute (
     input  logic        clk,
+    input  logic        rst_n,
+    input  logic        ADVANCE,   // 0 = pipeline frozen
+
+    // operands (already forwarded)
+    input  logic [15:0] PC,        // address of this instruction
     input  logic [15:0] RA,
-    input  logic        ND,
-    input  logic        ZD,
-    input  logic        CD,
-    input  logic        VD,
-    input  logic        CPEN,
-    input  logic [15:0] IMMEXT,
-    input  logic [15:0] C1,
-    
-    input  logic [15:0] PCNEXT,
-    input  logic [15:0] MEMDATA,
-    
-    output logic [15:0] PCV,
-    output logic [15:0] RETADR,
-    output logic [15:0] MEMADDR,
-    output logic        FLAGC,
-    output logic [15:0] INS
+    input  logic [15:0] RB,
+    input  logic [15:0] IMM,
+
+    // controls
+    input  logic        OP2SEL, PCWRITE,
+    input  logic [2:0]  ALUOPC,
+    input  logic [3:0]  SCNT,
+    input  logic [1:0]  SHIFTOPC,
+    input  logic        CVEN, NZEN, JMP,
+    input  logic [3:0]  JMPCOND,
+
+    output logic [15:0] RESULT,    // value to write back (loads are picked in WB)
+    output logic [15:0] MEMADDR,   // data memory address
+    output logic        TAKEN,     // 1 = jump to TARGET
+    output logic [15:0] TARGET
 );
-  
-    logic CV_EN;
-    logic NZ_EN;
-    logic [3:0] jmp_cond;
-    logic jmp;
-    logic [15:0] j_offset;
-    logic G1;
-    logic G2;
-    logic FFN;
-    logic FFZ;
-    logic FFC;
-    logic FFV;
 
-    logic [15:0] pcnext;
-    logic [15:0] PC_Q; // acts as input PC to NEXT
+    logic FFN, FFZ, FFC, FFV;
+    logic CD, VD;
+    logic [15:0] ALUOUT;
 
-    // 4 registers 
+    alu alu_i (
+        .aluopc(ALUOPC), .scnt(SCNT), .shiftopc(SHIFTOPC),
+        .flagcin(FFC),
+        .ra(RA), .rb(RB), .imm(IMM), .op2sel(OP2SEL),
+        .flagc(CD), .flagv(VD), .out(ALUOUT)
+    );
+
+    // flag registers
     always_ff @(posedge clk) begin
-        if (G2) FFN <= ND;
-    end
-    always_ff @(posedge clk) begin
-        if (G2) FFZ <= ZD;
-    end
-    always_ff @(posedge clk) begin       
-        if (G1) FFC <= CD;
-    end
-    always_ff @(posedge clk) begin
-        if (G1) FFV <= VD;
+        if (!rst_n) begin
+            {FFN, FFZ, FFC, FFV} <= 4'b0000;
+        end else if (ADVANCE) begin
+            if (NZEN) begin
+                FFN <= ALUOUT[15];
+                FFZ <= (ALUOUT == 16'd0);
+            end
+            if (CVEN) begin
+                FFC <= CD;
+                FFV <= VD;
+            end
+        end
     end
 
-    assign G1 = CPEN & CV_EN;
-    assign G2 = CPEN & NZ_EN;
-    
-
-    // I/O of CONTROLDECODE block
-    controldecode c_decode ( .IMMEXT(IMMEXT), .INS(INS),
-                             .CVEN(CV_EN), .NZEN(NZ_EN),
-                             .JMPCOND(jmp_cond), .JMP(jmp), .JOFFSET(j_offset) );
     // I/O of NEXT block
-    next pc_next ( .FLAGN(FFN), .FLAGZ(FFZ), .FLAGC(FFC), .FLAGV(FFV), .RA(RA),
-                   .JMPCOND(jmp_cond), .JMP(jmp), .OFFSET(j_offset),
-                   .PC(PC_Q), .PCNEXT(pcnext));
-    
- 
+    next pc_next (
+        .FLAGN(FFN), .FLAGZ(FFZ), .FLAGC(FFC), .FLAGV(FFV), .RA(RA),
+        .JMPCOND(JMPCOND), .JMP(JMP), .OFFSET(IMM),
+        .PC(PC), .TAKEN(TAKEN), .PCNEXT(TARGET), .NZCV()
+    );
 
-    // PROGRAM COUNTER REGISTER
-    always_ff @(posedge clk) begin
-        if (CPEN) PC_Q <= pcnext;
-    end
+    // [#imm8] or [Rb, #imm5]
+    assign MEMADDR = OP2SEL ? IMM : RB + IMM;
 
-    // output assignments
-    assign PCV = PC_Q;
-    assign MEMADDR = PC_Q;
-    assign INS     = MEMDATA;
-    assign FLAGC = FFC;
-    assign RETADR = C1 + PC_Q;
+    // JSR writes its return address, PC + 1, to R7
+    assign RESULT = PCWRITE ? PC + 16'd1 : ALUOUT;
+
 endmodule

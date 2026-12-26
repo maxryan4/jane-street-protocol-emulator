@@ -10,6 +10,7 @@ module next (
   input  logic        FLAGZ,
   input  logic        FLAGC,
   input  logic        FLAGV,
+  output logic        TAKEN,      // 1 when PCNEXT is not simply PC + 1 (jump or return)
   output logic [15:0] PCNEXT,     // value the PC register will load
   output logic [3:0]  NZCV        // merge N,Z,C,V flags into a 4 bit signal
 );
@@ -28,6 +29,8 @@ module next (
 
   assign g1 = JMP & jump_taken; // g1 is HIGH if JMP (instruction is a jump) and if its condition is true
   assign g2 = JMP & do_ret; // g2 is HIGH (select RA) if JMP and JMPCOND bits = 1111 (special code to return from subroutine)
+
+  assign TAKEN = g1 | g2;
 
   assign mux1_out = g1 ? OFFSET : 16'd1;
 
