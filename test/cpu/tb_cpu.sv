@@ -20,7 +20,14 @@ module tb_cpu (
       .DMEM_WEN(dmem_wen), .DMEM_REN(dmem_ren), .DMEM_DOUT(dmem_dout)
   );
 
-  codemem u_codemem (.clk(clk), .ADDR(imem_addr), .DOUT(imem_dout));
+  codemem u_codemem (
+      .clk(clk),
+      .ADDR(imem_addr),
+      .WRITE_ADDR(8'b0),
+      .WRITE_DATA(16'b0),
+      .WRITE_EN(1'b0),
+      .DOUT(imem_dout)
+  );
 
   datamem u_datamem (
       .clk(clk), .ADDR(dmem_addr), .DIN(dmem_din),

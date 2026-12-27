@@ -19,12 +19,15 @@ module tt_um_ic_icarus_protocol_emulator (
   top top_i (
     .clk(clk),
     .rst_n(rst_n),
+    .load(ui_in[0]),
+    .serial_data(ui_in[1]),
+    .serial_valid(ui_in[2]),
     .pin_in(uio_in),
     .pin_out(uio_out),
     .pin_oe(uio_oe)
   );
 
   assign uo_out = 0;
-  wire _unused = &{ena, ui_in, 1'b0};
+  wire _unused = &{ena, ui_in[7:3], 1'b0};
 
 endmodule

@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog # This should also cover SV
 SRC_DIR = $(CURDIR)/../src
-PROJECT_SOURCES = tt_um_ic_icarus_protocol_emulator.sv top.sv cpu/cpu.sv cpu/decode/decode.sv cpu/decode/dpdecode.sv cpu/decode/register_file.sv cpu/execute/alu.sv cpu/execute/cond.sv cpu/execute/controldecode.sv cpu/execute/execute.sv cpu/execute/next.sv cpu/fetch/fetch.sv cpu/hazard/forward.sv cpu/hazard/hazard.sv cpu/memory/codemem.sv cpu/memory/datamem.sv pio/clkdiv.sv pio/fifo.sv pio/imem.sv pio/pins.sv pio/pio.sv pio/reg_interface.sv pio/sequencer.sv pio/shift_reg.sv
+PROJECT_SOURCES = tt_um_ic_icarus_protocol_emulator.sv top.sv cpu/memory/instr_loader.sv cpu/cpu.sv cpu/decode/decode.sv cpu/decode/dpdecode.sv cpu/decode/register_file.sv cpu/execute/alu.sv cpu/execute/cond.sv cpu/execute/controldecode.sv cpu/execute/execute.sv cpu/execute/next.sv cpu/fetch/fetch.sv cpu/hazard/forward.sv cpu/hazard/hazard.sv cpu/memory/codemem.sv cpu/memory/datamem.sv pio/clkdiv.sv pio/fifo.sv pio/imem.sv pio/pins.sv pio/pio.sv pio/reg_interface.sv pio/sequencer.sv pio/shift_reg.sv
 
 ifneq ($(GATES),yes)
 

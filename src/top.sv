@@ -1,6 +1,9 @@
 module top (
     input logic clk,
     input logic rst_n,
+    input logic load,
+    input logic serial_data,
+    input logic serial_valid,
     input logic [7:0] pin_in,
     output logic [7:0] pin_out,
     output logic [7:0] pin_oe
@@ -11,14 +14,17 @@ module top (
   logic dmem_wen, dmem_ren;
   logic [15:0] ram_dout, pio_rdata, pio_imem_rdata, pio_rdata_w;
   logic pio_select, pio_read_w, pio_imem_read_w;
+  logic [7:0] imem_write_addr;
+  logic [15:0] imem_write_data;
+  logic imem_write_en;
 
   // reserve 0x0100 to 0x011f for pio
   assign pio_select = dmem_addr[15:5] == 11'h008;
 
   cpu cpu_i (
     .clk(clk),
-    .rst_n(rst_n),
-    .CPEN(1'b1),
+    .rst_n(rst_n && !load),
+    .CPEN(!load),
     .IMEM_ADDR(imem_addr),
     .IMEM_DOUT(imem_dout),
     .DMEM_ADDR(dmem_addr),
@@ -31,7 +37,21 @@ module top (
   codemem codemem_i (
     .clk(clk),
     .ADDR(imem_addr),
+    .WRITE_ADDR(imem_write_addr),
+    .WRITE_DATA(imem_write_data),
+    .WRITE_EN(imem_write_en),
     .DOUT(imem_dout)
+  );
+
+  instr_loader instr_loader_i (
+    .clk(clk),
+    .rst_n(rst_n),
+    .load(load),
+    .serial_data(serial_data),
+    .serial_valid(serial_valid),
+    .write_addr(imem_write_addr),
+    .write_data(imem_write_data),
+    .write_en(imem_write_en)
   );
 
   datamem datamem_i (

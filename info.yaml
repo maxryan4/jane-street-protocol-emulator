@@ -19,6 +19,7 @@ project:
   source_files:
     - "tt_um_ic_icarus_protocol_emulator.sv"
     - "top.sv"
+    - "cpu/memory/instr_loader.sv"
     - "cpu/cpu.sv"
     - "cpu/decode/decode.sv"
     - "cpu/decode/dpdecode.sv"
@@ -46,9 +47,9 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
+  ui[0]: "LOAD"
+  ui[1]: "SERIAL_DATA"
+  ui[2]: "SERIAL_VALID"
   ui[3]: ""
   ui[4]: ""
   ui[5]: ""
