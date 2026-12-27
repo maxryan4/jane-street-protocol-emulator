@@ -1,40 +1,50 @@
 # SPDX-FileCopyrightText: © 2024 Tiny Tapeout
 # SPDX-License-Identifier: Apache-2.0
 
+import os
+
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles
+from cocotb.triggers import ClockCycles, Timer
+
+from cpu.eep1 import HALT, MOV, alu_imm, ext, ldr, store, store_abs
 
 
-@cocotb.test()
+@cocotb.test(skip=os.environ.get("GATES") == "yes")
 async def test_project(dut):
-    dut._log.info("Start")
+    program = [
+        ext(1), alu_imm(MOV, 1, 0x10),
+        alu_imm(MOV, 2, 0x41), store(2, 1, 0),
+        alu_imm(MOV, 2, 1), store(2, 1, 1),
+        ext(0x20), alu_imm(MOV, 2, 2), store(2, 1, 2),
+        ldr(3, 1, 0), store_abs(3, 0x20),
+        ldr(3, 1, 1), store_abs(3, 0x21),
+        ext(1), alu_imm(MOV, 1, 0),
+        ldr(3, 1, 1), store_abs(3, 0x22),
+        alu_imm(MOV, 2, 1), store(2, 1, 0),
+        HALT,
+    ]
 
-    # Set the clock period to 10 us (100 KHz)
-    clock = Clock(dut.clk, 10, unit="us")
-    cocotb.start_soon(clock.start())
-
-    # Reset
-    dut._log.info("Reset")
     dut.ena.value = 1
     dut.ui_in.value = 0
     dut.uio_in.value = 0
     dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    dut.clk.value = 0
+    await Timer(1, unit="ns")
+
+    memory = dut.user_project.top_i.codemem_i.mem
+    for address in range(256):
+        memory[address].value = program[address] if address < len(program) else HALT
+
+    cocotb.start_soon(Clock(dut.clk, 10, unit="ns").start())
+    await ClockCycles(dut.clk, 2)
     dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 80)
+    await Timer(1, unit="ns")
 
-    dut._log.info("Test project behavior")
-
-    # Set the input values you want to test
-    dut.ui_in.value = 20
-    dut.uio_in.value = 30
-
-    # Wait for one clock cycle to see the output values
-    await ClockCycles(dut.clk, 1)
-
-    # The following assersion is just an example of how to check the output values.
-    # Change it to match the actual expected output of your module:
-    assert dut.uo_out.value == 50
-
-    # Keep testing the module by changing the input values, waiting for
-    # one or more clock cycles, and asserting the expected output values.
+    data = dut.user_project.top_i.datamem_i.mem
+    assert int(data[0x20].value) == 0x0041
+    assert int(data[0x21].value) == 0x0001
+    assert int(data[0x22].value) == 0x000A
+    assert int(dut.uio_oe.value) & 1 == 1
+    assert int(dut.uio_out.value) & 1 == 1
