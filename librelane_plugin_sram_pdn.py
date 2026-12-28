@@ -1,0 +1,1 @@
+from scripts.librelane_plugin_sram_pdn import ExtendPowerStripes
