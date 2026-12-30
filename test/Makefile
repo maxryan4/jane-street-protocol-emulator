@@ -14,6 +14,17 @@ ifneq ($(GATES),yes)
 SIM_BUILD				= sim_build/rtl
 VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 
+ifeq ($(SIM_SRAM_MACRO),yes)
+SRAM_MODEL_DIR ?= $(PDK_ROOT)/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/verilog
+SRAM_MODELS = $(addprefix $(SRAM_MODEL_DIR)/,RM_IHPSG13_1P_core_behavioral_bm_bist.v RM_IHPSG13_1P_256x16_c2_bm_bist.v)
+ifneq ($(words $(wildcard $(SRAM_MODELS))),2)
+$(error SRAM models missing from $(SRAM_MODEL_DIR). Set PDK_ROOT or SRAM_MODEL_DIR)
+endif
+SIM_BUILD = sim_build/rtl_sram
+COMPILE_ARGS += -DSIM_SRAM_MACRO -DFUNCTIONAL
+VERILOG_SOURCES += $(SRAM_MODELS)
+endif
+
 else
 
 # Gate level simulation:

@@ -8,6 +8,13 @@ module codemem(
 );
 
 `ifdef SYNTHESIS
+`define CODEMEM_USE_SRAM
+`elsif SIM_SRAM_MACRO
+`define CODEMEM_USE_SRAM
+`endif
+
+`ifdef CODEMEM_USE_SRAM
+`undef CODEMEM_USE_SRAM
 // loader owns single port while writing instructions
 RM_IHPSG13_1P_256x16_c2_bm_bist sram (
     .A_CLK(clk),

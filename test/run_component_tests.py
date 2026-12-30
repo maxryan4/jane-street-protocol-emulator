@@ -17,7 +17,14 @@ def discover_tests():
 
 
 def main(make, source_dir, *project_sources):
-    rtl_files = {path.relative_to(source_dir) for path in Path(source_dir).rglob("*") if path.suffix in {".sv", ".v"} and path.is_file()}
+    rtl_files = set()
+    for root, directories, filenames in os.walk(source_dir):
+        if Path(root) == Path(source_dir) and "runs" in directories:
+            directories.remove("runs")
+        for filename in filenames:
+            path = Path(root) / filename
+            if path.suffix in {".sv", ".v"}:
+                rtl_files.add(path.relative_to(source_dir))
     # honour explicit compile order before appending discovered sources
     ordered_sources = [Path(path) for path in project_sources]
     sources = " ".join(str(path) for path in [*ordered_sources, *sorted(rtl_files.difference(ordered_sources))])

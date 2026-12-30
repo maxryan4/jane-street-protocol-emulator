@@ -8,6 +8,13 @@ module datamem (
 );
 
 `ifdef SYNTHESIS
+`define DATAMEM_USE_SRAM
+`elsif SIM_SRAM_MACRO
+`define DATAMEM_USE_SRAM
+`endif
+
+`ifdef DATAMEM_USE_SRAM
+`undef DATAMEM_USE_SRAM
 RM_IHPSG13_1P_256x16_c2_bm_bist sram (
     .A_CLK(clk),
     .A_MEN(1'b1),

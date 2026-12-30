@@ -18,10 +18,19 @@ async def cycle(dut):
 async def start(dut, program, data=None):
     dut.rst_n.value = 0
     dut.CPEN.value = 1
+    dut.mem_access.value = 0
+    dut.mem_write.value = 0
     await cycle(dut)  # reset first: a store left in EX by the last program still lands on this edge
+    dut.mem_access.value = 1
+    dut.mem_write.value = 1
+    data = data or {}
     for address in range(256):
-        dut.u_codemem.mem[address].value = program[address] if address < len(program) else 0
-        dut.u_datamem.mem[address].value = (data or {}).get(address, 0)
+        dut.mem_addr.value = address
+        dut.imem_write_data.value = program[address] if address < len(program) else 0
+        dut.dmem_write_data.value = data.get(address, 0)
+        await cycle(dut)
+    dut.mem_access.value = 0
+    dut.mem_write.value = 0
     await cycle(dut)
     dut.rst_n.value = 1
 
@@ -58,8 +67,12 @@ def check_regs(dut, expected):
         assert actual == value, f"R{number}: expected {value:#06x}, got {actual:#06x}"
 
 
-def mem(dut, address):
-    return int(dut.u_datamem.mem[address].value)
+async def mem(dut, address):
+    dut.CPEN.value = 0
+    dut.mem_access.value = 1
+    dut.mem_addr.value = address
+    await cycle(dut)
+    return int(dut.dmem_dout.value)
 
 
 # ------------------------------------------------------------------ data hazards
@@ -131,7 +144,7 @@ async def test_load_store(dut):
         HALT,
     ], data={0x10: 0x1234})
     check_regs(dut, {3: 0x1234, 4: 0x1235, 5: 0x1235})
-    assert [mem(dut, address) for address in (0x13, 0x0F, 0x40)] == [0x1234, 0x1235, 0x1235]
+    assert [await mem(dut, address) for address in (0x13, 0x0F, 0x40)] == [0x1234, 0x1235, 0x1235]
 
 
 # ------------------------------------------------------------------ jumps
@@ -315,7 +328,7 @@ async def test_load_survives_a_freeze(dut):
             await run(dut, program, data={0x10: 0x0100, 0x11: 0x0023},
                       frozen=lambda index: first <= index < first + length)
             check_regs(dut, {3: 0x0100, 4: 0x0023, 5: 0x0123})
-            assert mem(dut, 0x12) == 0x0123
+            assert await mem(dut, 0x12) == 0x0123
 
 
 # ------------------------------------------------------------------ random programs

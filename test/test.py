@@ -6,7 +6,7 @@ import os
 import cocotb
 from cocotb.triggers import Timer
 
-from cpu.eep1 import HALT, MOV, alu_imm, ext, ldr, store, store_abs
+from cpu.eep1 import HALT, MOV, alu_imm, ext, ldr, ldr_abs, store, store_abs
 
 
 async def cycle(dut):
@@ -27,6 +27,7 @@ async def test_project(dut):
         ldr(3, 1, 1), store_abs(3, 0x21),
         ext(1), alu_imm(MOV, 1, 0),
         ldr(3, 1, 1), store_abs(3, 0x22),
+        ldr_abs(4, 0x20), ldr_abs(5, 0x21), ldr_abs(6, 0x22),
         alu_imm(MOV, 2, 1), store(2, 1, 0),
         HALT,
     ]
@@ -52,9 +53,9 @@ async def test_project(dut):
         await cycle(dut)
 
     if os.environ.get("GATES") != "yes":
-        data = dut.user_project.top_i.datamem_i.mem
-        assert int(data[0x20].value) == 0x0041
-        assert int(data[0x21].value) == 0x0001
-        assert int(data[0x22].value) == 0x000A
+        regs = dut.user_project.top_i.cpu_i.decode_i.rf.regs
+        assert int(regs[4].value) == 0x0041
+        assert int(regs[5].value) == 0x0001
+        assert int(regs[6].value) == 0x000A
     assert int(dut.uio_oe.value) & 1 == 1
     assert int(dut.uio_out.value) & 1 == 1
