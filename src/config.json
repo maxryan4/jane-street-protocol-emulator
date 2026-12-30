@@ -31,6 +31,39 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
+  "meta": {
+    "flow": "SramClassic",
+    "substituting_steps": {"+OpenROAD.GeneratePDN": "Project.ExtendPowerStripes"}
+  },
+
+  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "ERROR_ON_PDN_VIOLATIONS": 0,
+  "EXTEND_STRIPES_SRAM_ARRAY_EVERY_OTHER": true,
+
+  "MACROS": {
+    "RM_IHPSG13_1P_256x16_c2_bm_bist": {
+      "instances": {
+        "top_i.codemem_i.sram": {"location": [3.36, 3.78], "orientation": "FS"},
+        "top_i.datamem_i.sram": {"location": [273.12, 3.78], "orientation": "FS"}
+      },
+      "gds": ["pdk_dir::libs.ref/sg13cmos5l_sram/gds/RM_IHPSG13_1P_256x16_c2_bm_bist.gds"],
+      "lef": ["pdk_dir::libs.ref/sg13cmos5l_sram/lef/RM_IHPSG13_1P_256x16_c2_bm_bist.lef"],
+      "spice": ["pdk_dir::libs.ref/sg13cmos5l_sram/cdl/RM_IHPSG13_1P_256x16_c2_bm_bist.cdl"],
+      "lib": {
+        "*_typ_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib"],
+        "*_fast_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib"],
+        "*_slow_*": ["pdk_dir::libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib"]
+      }
+    }
+  },
+
+  "PDN_MACRO_CONNECTIONS": [
+    "top_i.codemem_i.sram VPWR VGND VDD! VSS!",
+    "top_i.codemem_i.sram VPWR VGND VDDARRAY! VSS!",
+    "top_i.datamem_i.sram VPWR VGND VDD! VSS!",
+    "top_i.datamem_i.sram VPWR VGND VDDARRAY! VSS!"
+  ],
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
@@ -58,8 +91,11 @@
   "FP_IO_HLENGTH": 2,
   "FP_IO_VLENGTH": 2,
 
-  "FP_PDN_VPITCH": 50.0,
+  "//": "yes i know i changed this hopefully this doesn't break everything",
+  "FP_PDN_VPITCH": 44.96,
   "FP_PDN_VWIDTH": 2.1,
+  "FP_PDN_VSPACING": 3.52,
+  "FP_PDN_VOFFSET": 6.15,
 
   "//": "Clock",
   "RUN_CTS": 1,

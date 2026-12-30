@@ -11,6 +11,7 @@ module pio #(
     input logic [4:0] host_addr,
     input logic [WIDTH-1:0] host_wdata,
     output logic [WIDTH-1:0] host_rdata,
+    output logic [15:0] pio_imem_rdata,
 
     input logic [7:0] pin_in,
     output logic [7:0] pin_out,
@@ -59,6 +60,7 @@ module pio #(
   logic [WIDTH-1:0] rx_head;
 
   assign sampled_bit = sampled_pins[sample_pin];
+  assign pio_imem_rdata = imem_rdata;
 
   reg_interface #(.WIDTH(WIDTH)) cpu_reg_interface (
     .clk(clk),

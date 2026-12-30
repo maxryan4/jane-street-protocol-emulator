@@ -18,14 +18,38 @@ project:
   # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
   source_files:
     - "tt_um_ic_icarus_protocol_emulator.sv"
+    - "top.sv"
+    - "cpu/memory/instr_loader.sv"
+    - "cpu/cpu.sv"
+    - "cpu/decode/decode.sv"
+    - "cpu/decode/dpdecode.sv"
+    - "cpu/decode/register_file.sv"
+    - "cpu/execute/alu.sv"
+    - "cpu/execute/cond.sv"
+    - "cpu/execute/controldecode.sv"
+    - "cpu/execute/execute.sv"
+    - "cpu/execute/next.sv"
+    - "cpu/fetch/fetch.sv"
+    - "cpu/hazard/forward.sv"
+    - "cpu/hazard/hazard.sv"
+    - "cpu/memory/codemem.sv"
+    - "cpu/memory/datamem.sv"
+    - "pio/clkdiv.sv"
+    - "pio/fifo.sv"
+    - "pio/imem.sv"
+    - "pio/pins.sv"
+    - "pio/pio.sv"
+    - "pio/reg_interface.sv"
+    - "pio/sequencer.sv"
+    - "pio/shift_reg.sv"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
+  ui[0]: "LOAD"
+  ui[1]: "SERIAL_DATA"
+  ui[2]: "SERIAL_VALID"
   ui[3]: ""
   ui[4]: ""
   ui[5]: ""

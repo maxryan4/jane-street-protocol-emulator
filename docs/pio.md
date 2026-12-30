@@ -2,9 +2,9 @@
 
 ## EEP1 interface
 
-PIO is designed for memory-mapped `LDR` and `STR` on the EEP1 data bus. The word range is `0xFFE0` to `0xFFFF`. The address decoder would assert `host_valid` for accesses in that range and pass the low five address bits as `host_addr`. `STR` sets `host_write = 1` and supplies `host_wdata`. `LDR` sets `host_write = 0` and reads `host_rdata`. Both data ports are 16 bits by default. Cocotb currently drives the register bus directly.
+PIO is memory-mapped for `LDR` and `STR` on the EEP1 data bus. The word range is `0x0100` to `0x011F`. The top asserts `host_valid` for PIO accesses and passes the low five address bits as `host_addr`. Other addresses select data RAM, which uses the low eight address bits. `STR` sets `host_write = 1` and supplies `host_wdata`. `LDR` sets `host_write = 0`. Both data ports are 16 bits by default.
 
-`reg_interface` accepts one request per rising edge with `host_valid` high. An `IMEM` read returns data after the edge, so the CPU must hold the selection through readback. Other reads return data before the edge. An `RXDATA` read pops one word at that edge.
+`reg_interface` accepts one request per rising edge with `host_valid` high. An `IMEM` read returns data after the edge through `pio_imem_rdata`. Other reads return data before the edge through `host_rdata`. The top retains the selection and captures combinational read data for CPU writeback. An `RXDATA` read pops one word at that edge.
 
 | Word offset | Register | Access | Purpose |
 | --- | --- | --- | --- |
